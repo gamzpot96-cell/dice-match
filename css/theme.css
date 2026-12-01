@@ -8,3 +8,17 @@
 button,input,select,textarea{font-family:inherit}
 /* Gmarket Sans distributes Light, Medium and Bold only. */
 :root{font-synthesis: none}
+
+/* Shared sound settings menu. */
+.topbar:has(.sound-tools){gap:8px}
+.sound-tools{position:relative;margin-left:auto;z-index:50}
+.sound-toggle{background:#f9ebd4;color:#604730;border:1px solid #caa981;border-radius:30px;padding:8px 12px;font:inherit;font-weight:750;font-size:12px;white-space:nowrap;cursor:pointer}
+.sound-menu{position:absolute;z-index:55;right:0;top:calc(100% + 6px);width:210px;padding:14px;background:#fff8ed;border:1px solid #d7b99a;box-shadow:0 8px 20px #49271440;border-radius:12px;display:grid;gap:10px;color:#604730;font-size:12px}
+.sound-menu[hidden]{display:none}
+.sound-menu label{font-weight:700}
+.sound-check{display:flex;align-items:center;gap:7px}
+.sound-menu output{float:right}
+.sound-menu input[type=range]{width:100%;accent-color:#9c693d}
+.sound-toggle:focus-visible,.sound-menu input:focus-visible{outline:2px solid #366ca9;outline-offset:2px}
+@media(max-width:620px){.sound-toggle{padding:7px 8px;font-size:10px}.sound-menu{width:190px}}
+.bgm-controls{display:grid;gap:10px;border-top:1px solid #d7b99a;padding-top:10px}

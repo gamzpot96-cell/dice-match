@@ -4,6 +4,7 @@
   const engine = window.DiceMatchEngine;
   const boardLayout = window.DiceMatchBoardLayout;
   const sound = window.DiceMatchSound;
+  const bgm = window.DiceMatchBgm;
   const isAiMode = false;
   const computer = isAiMode ? window.DiceMatchAI : null;
   const aiPlayer = 1;
@@ -345,6 +346,8 @@
     if(!payload?.state || !Number.isSafeInteger(payload.revision)||payload.revision<=revision)return;
     const before=state;
     revision=payload.revision;state=payload.state;
+    if (state.phase === 'finished') bgm?.setTrack(null);
+    else if (!connectionStopped && ['roll', 'place', 'choose-reroll'].includes(state.phase)) bgm?.setTrack('battle');
     // 경기 종료 후 재입장 시 이전 방을 자동 복원하지 않습니다.
     if (state.phase === 'finished') { sessionStorage.removeItem('dice-match-room'); try{localStorage.removeItem('dice-match-room');}catch{} }
     sound?.transition(before,state);
@@ -366,6 +369,11 @@
   async function syncStatus(){
     if(!roomAuth)return;
     const response=await fetch(`${api}/rooms/${roomAuth.code}/status`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:roomAuth.token})});
+    if(response.status===410){
+      connectionStopped=true;
+      bgm?.setTrack(null);
+      throw new Error('게임방이 종료되었습니다.');
+    }
     if(!response.ok)throw new Error('방 인증이 만료되었습니다. 대기실에서 다시 접속하세요.');
     const info=await response.json();acceptSnapshot(info);acceptPresence(info.room);
   }
@@ -383,7 +391,7 @@
       await syncStatus();
       sock=new WebSocket(api.replace(/^http/,'ws')+`/rooms/${roomAuth.code}/ws`,['dice-match',roomAuth.token]);
       sock.onopen=()=>{connected=true;networkNotice(`온라인 연결됨 · ${roomAuth.seat==='host'?'플레이어 1':'플레이어 2'} · 방 ${roomAuth.code}`);render();};
-      sock.onmessage=event=>{try{const data=JSON.parse(event.data);if(data.type==='game-state')acceptSnapshot(data);if(data.type==='presence')acceptPresence(data.room);if(data.type==='room-closed'){connectionStopped=true;sessionStorage.removeItem('dice-match-room');try{localStorage.removeItem('dice-match-room');}catch{}networkNotice(data.reason||'게임방이 종료되었습니다.');}}catch{}};
+      sock.onmessage=event=>{try{const data=JSON.parse(event.data);if(data.type==='game-state')acceptSnapshot(data);if(data.type==='presence')acceptPresence(data.room);if(data.type==='room-closed'){connectionStopped=true;bgm?.setTrack(null);sessionStorage.removeItem('dice-match-room');try{localStorage.removeItem('dice-match-room');}catch{}networkNotice(data.reason||'게임방이 종료되었습니다.');}}catch{}};
       sock.onclose=()=>{connected=false;networkNotice('연결이 끊겼습니다. 자동으로 재접속하는 중입니다.');render();scheduleReconnect();};
       sock.onerror=()=>networkNotice('서버 연결 오류가 발생했습니다.');
     }catch(error){networkNotice(error.message);scheduleReconnect();}
@@ -397,54 +405,14 @@
   }
 
 
-  // Compact sound menu lives in the header and does not change the page height.
-  const soundToggle = el('soundToggle');
-  const soundMenu = el('soundMenu');
-  const soundEnabled = el('soundEnabled');
-  const soundVolume = el('soundVolume');
-  function refreshSoundMenu() {
-    if (!sound) return;
-    const options = sound.getSettings();
-    soundEnabled.checked = options.enabled;
-    soundVolume.value = String(options.volume);
-    soundVolume.disabled = !options.enabled;
-    el('soundVolumeValue').textContent = `${options.volume}%`;
-    soundToggle.textContent = options.enabled ? '♫ 효과음' : '♪ 음소거';
-    soundToggle.setAttribute('aria-label', options.enabled ? '효과음 설정 (켜짐)' : '효과음 설정 (꺼짐)');
-  }
-  soundToggle.addEventListener('click', () => {
-    sound?.activate();
-    const willOpen = soundMenu.hidden;
-    soundMenu.hidden = !willOpen;
-    soundToggle.setAttribute('aria-expanded', String(willOpen));
-    refreshSoundMenu();
-  });
-  soundEnabled.addEventListener('change', () => {
-    sound?.activate();
-    sound?.setEnabled(soundEnabled.checked);
-    if (soundEnabled.checked) sound?.play('place', {gain:.5});
-    refreshSoundMenu();
-  });
-  soundVolume.addEventListener('input', () => {
-    sound?.activate();
-    sound?.setVolume(Number(soundVolume.value));
-    refreshSoundMenu();
-  });
-  document.addEventListener('pointerdown', () => sound?.activate(), {once:true});
-  document.addEventListener('keydown', () => sound?.activate(), {once:true});
-  document.addEventListener('click', event => {
-    if (!soundMenu.hidden && !event.target.closest('.sound-tools')) {
-      soundMenu.hidden = true;
-      soundToggle.setAttribute('aria-expanded', 'false');
-    }
-  });
-  refreshSoundMenu();
   // 온라인 경기 종료 또는 중도 이탈은 메인 로비 이동을 확인받습니다.
   el('lobbyButton').addEventListener('click', () => el('restartDialog').showModal());
   el('playAgainButton').addEventListener('click', () => el('restartDialog').showModal());
   el('cancelRestart').addEventListener('click', () => el('restartDialog').close());
   el('confirmRestart').addEventListener('click', async () => {
     el('confirmRestart').disabled=true;
+    connectionStopped=true;
+    bgm?.setTrack(null);
     if(roomAuth && state.phase!=='finished'){
       try {
         // 명시적인 경기 포기만 즉시 패배 처리합니다. 창 닫기는 60초 재접속 대기로 처리합니다.
@@ -454,7 +422,6 @@
         });
       } catch (error) { /* 연결이 끊겼다면 서버 타임아웃에 맡깁니다. */ }
     }
-    connectionStopped=true;
     if(reconnectTimer!==null){clearTimeout(reconnectTimer);reconnectTimer=null;}
     sessionStorage.removeItem('dice-match-room');
     try{localStorage.removeItem('dice-match-room');}catch{}

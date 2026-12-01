@@ -4,6 +4,7 @@
   const engine = window.DiceMatchEngine;
   const boardLayout = window.DiceMatchBoardLayout;
   const sound = window.DiceMatchSound;
+  const bgm = window.DiceMatchBgm;
   const isAiMode = window.location.pathname.endsWith('/ai.html');
   const computer = isAiMode ? window.DiceMatchAI : null;
   const aiPlayer = 1;
@@ -326,6 +327,7 @@
     const panel = el('resultPanel');
     panel.hidden = !(finished && resultVisible);
     if (!finished) return;
+    bgm?.setTrack(null);
     // 최초 종료 순간에 한 번만 예약합니다. 다른 UI 갱신으로 타이머가 다시 시작되지 않습니다.
     if (!resultRevealScheduled) {
       resultRevealScheduled = true;
@@ -402,51 +404,10 @@
     gameSequence += 1;
     lastAnimatedRoll = null;
     state = engine.newGame(randomFirstPlayer());
+    bgm?.setTrack('battle');
     message = '새 게임의 시작 실드가 자동으로 나옵니다.';
     render();
   }
-  // Compact sound menu lives in the header and does not change the page height.
-  const soundToggle = el('soundToggle');
-  const soundMenu = el('soundMenu');
-  const soundEnabled = el('soundEnabled');
-  const soundVolume = el('soundVolume');
-  function refreshSoundMenu() {
-    if (!sound) return;
-    const options = sound.getSettings();
-    soundEnabled.checked = options.enabled;
-    soundVolume.value = String(options.volume);
-    soundVolume.disabled = !options.enabled;
-    el('soundVolumeValue').textContent = `${options.volume}%`;
-    soundToggle.textContent = options.enabled ? '♫ 효과음' : '♪ 음소거';
-    soundToggle.setAttribute('aria-label', options.enabled ? '효과음 설정 (켜짐)' : '효과음 설정 (꺼짐)');
-  }
-  soundToggle.addEventListener('click', () => {
-    sound?.activate();
-    const willOpen = soundMenu.hidden;
-    soundMenu.hidden = !willOpen;
-    soundToggle.setAttribute('aria-expanded', String(willOpen));
-    refreshSoundMenu();
-  });
-  soundEnabled.addEventListener('change', () => {
-    sound?.activate();
-    sound?.setEnabled(soundEnabled.checked);
-    if (soundEnabled.checked) sound?.play('place', {gain:.5});
-    refreshSoundMenu();
-  });
-  soundVolume.addEventListener('input', () => {
-    sound?.activate();
-    sound?.setVolume(Number(soundVolume.value));
-    refreshSoundMenu();
-  });
-  document.addEventListener('pointerdown', () => sound?.activate(), {once:true});
-  document.addEventListener('keydown', () => sound?.activate(), {once:true});
-  document.addEventListener('click', event => {
-    if (!soundMenu.hidden && !event.target.closest('.sound-tools')) {
-      soundMenu.hidden = true;
-      soundToggle.setAttribute('aria-expanded', 'false');
-    }
-  });
-  refreshSoundMenu();
   el('lobbyButton').addEventListener('click', () => el('restartDialog').showModal());
   el('cancelRestart').addEventListener('click', () => el('restartDialog').close());
   el('confirmRestart').addEventListener('click', () => { window.location.assign('./index.html'); });

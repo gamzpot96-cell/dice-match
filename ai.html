@@ -12,14 +12,16 @@
   <script defer src="js/ai.js"></script>
   <script defer src="js/board-layout.js"></script>
   <script defer src="js/sound.js"></script>
+  <script defer src="js/bgm.js"></script>
+  <script defer src="js/bgm-ui.js"></script>
   <script defer src="js/local-game.js"></script>
 </head>
-<body>
+<body data-lobby-bgm>
   <div class="tabletop game-tabletop">
     <header class="topbar">
       <a class="brand" href="./index.html"><span class="brand-symbol" aria-hidden="true">⚄</span> DICE MATCH</a>
       <div class="sound-tools">
-        <button class="sound-toggle" id="soundToggle" type="button" aria-expanded="false" aria-controls="soundMenu" aria-label="효과음 설정">♪ 효과음</button>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-expanded="false" aria-controls="soundMenu">효과음·BGM 설정</button>
         <div class="sound-menu" id="soundMenu" hidden>
           <label class="sound-check"><input type="checkbox" id="soundEnabled"> 효과음 켜기</label>
           <label for="soundVolume">효과음 볼륨 <output id="soundVolumeValue">55%</output></label>

@@ -24,7 +24,7 @@ test('both game modes use common sound engine without layout-changing panel', ()
     assert.match(html, /id="soundMenu" hidden/);
     assert.doesNotMatch(html, /SOUND OFF/);
   }
-  const css = fs.readFileSync(path.join(root, 'css/game.css'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'css/theme.css'), 'utf8');
   assert.match(css, /\.sound-menu\{position:absolute/);
   assert.match(css, /\.sound-menu\[hidden\]\{display:none\}/);
 });

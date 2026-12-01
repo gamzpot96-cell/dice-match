@@ -4,10 +4,20 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>온라인 대전 대기실 | Dice Match</title>
   <link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/online.css"><link rel="stylesheet" href="css/match-intro.css">
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/bgm.js"></script>
+  <script defer src="js/bgm-ui.js"></script>
   <script defer src="js/online-config.js"></script><script defer src="js/online-protocol.js"></script><script defer src="js/online-lobby.js"></script>
 </head>
-<body><div class="tabletop">
-  <header class="topbar"><a class="brand" href="./index.html">⚄ DICE MATCH</a><span class="mode-tag">온라인 대전</span></header>
+<body data-lobby-bgm><div class="tabletop">
+  <header class="topbar"><a class="brand" href="./index.html">⚄ DICE MATCH</a><div class="sound-tools">
+        <button class="sound-toggle" id="settingsButton" type="button" aria-expanded="false" aria-controls="soundMenu">효과음·BGM 설정</button>
+        <div class="sound-menu" id="soundMenu" hidden>
+          <label class="sound-check"><input type="checkbox" id="soundEnabled"> 효과음 켜기</label>
+          <label for="soundVolume">효과음 볼륨 <output id="soundVolumeValue">55%</output></label>
+          <input type="range" id="soundVolume" min="0" max="100" step="5" value="55">
+        </div>
+      </div><span class="mode-tag">온라인 대전</span></header>
     <section id="matchIntro" class="match-intro" aria-labelledby="matchIntroTitle">
     <p class="match-intro-kicker">DICE MATCH · MATCH INTRO</p>
     <h1 id="matchIntroTitle">온라인 대전</h1>

@@ -8,13 +8,23 @@
   <title>Dice Match | Wooden Dice Strategy</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/home.css">
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/bgm.js"></script>
+  <script defer src="js/bgm-ui.js"></script>
   <script defer src="js/home.js"></script>
 </head>
-<body>
+<body data-lobby-bgm>
   <div class="tabletop">
     <header class="topbar">
       <a class="brand" href="./index.html" aria-label="Dice Match 홈"><span class="brand-symbol" aria-hidden="true">⚄</span> DICE MATCH</a>
-      <button class="settings-trigger" id="settingsButton" type="button" aria-haspopup="dialog">설정</button>
+      <div class="sound-tools">
+        <button class="sound-toggle" id="settingsButton" type="button" aria-expanded="false" aria-controls="soundMenu">효과음·BGM 설정</button>
+        <div class="sound-menu" id="soundMenu" hidden>
+          <label class="sound-check"><input type="checkbox" id="soundEnabled"> 효과음 켜기</label>
+          <label for="soundVolume">효과음 볼륨 <output id="soundVolumeValue">55%</output></label>
+          <input type="range" id="soundVolume" min="0" max="100" step="5" value="55">
+        </div>
+      </div>
     </header>
 
     <main class="main-shell">
@@ -58,18 +68,10 @@
             </div>
           </div>
         </dialog>
-        <p class="phase-note">온라인 대전 기능은 개발 중입니다. 서버 배포 전에는 인터넷을 통한 대전이 불가능합니다.</p>
+        <p class="phase-note">온라인 대기실에서 방을 만들거나 친구의 초대 코드로 참여하세요.</p>
       </section>
     </main>
-    <footer class="footer">DICE MATCH · PRIVATE TABLETOP PROJECT</footer>
+    <footer class="footer">DICE MATCH · OPEN SOURCE TABLETOP PROJECT</footer>
   </div>
-
-  <dialog id="infoDialog" class="info-dialog" aria-labelledby="dialogTitle">
-    <div class="dialog-inner">
-      <h2 id="dialogTitle">안내</h2>
-      <p id="dialogText"></p>
-      <button id="closeDialog" type="button">확인</button>
-    </div>
-  </dialog>
 </body>
 </html>

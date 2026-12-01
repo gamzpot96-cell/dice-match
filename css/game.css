@@ -348,20 +348,6 @@
   .player-card { height: 92px; min-height: 92px; }
 }
 
-/* Original SFX v2.2: compact menu, no movement of score card / board. */
-.topbar{position:relative}
-.sound-tools{position:relative;margin-left:auto;z-index:50}
-.sound-toggle{background:#f9ebd4;color:#604730;border:1px solid #caa981;border-radius:30px;padding:8px 12px;font:inherit;font-weight:750;font-size:12px;white-space:nowrap;cursor:pointer}
-.sound-menu{position:absolute;z-index:55;right:0;top:calc(100% + 6px);width:210px;padding:14px;background:#fff8ed;border:1px solid #d7b99a;box-shadow:0 8px 20px #49271440;border-radius:12px;display:grid;gap:10px;color:#604730;font-size:12px}
-.sound-menu[hidden]{display:none}
-.sound-menu label{font-weight:700}
-.sound-check{display:flex;align-items:center;gap:7px}
-.sound-menu output{float:right}
-.sound-menu input[type=range]{width:100%;accent-color:#9c693d}
-.sound-toggle:focus-visible,.sound-menu input:focus-visible{outline:none;box-shadow:none}
-@media(max-width:620px){.sound-toggle{padding:7px 8px;font-size:10px}.sound-menu{width:190px}}
-
-
 /* v2.8: 경기 종료 1초 후 보드 위에 표시. 문서 흐름을 변경하지 않아 페이지가 움직이지 않습니다. */
 .board-frame { position: relative; }
 .result-overlay {
