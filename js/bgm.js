@@ -8,7 +8,6 @@
   let audio;
   let track = null;
   let loadedTrack = null;
-  let unlocked = false;
   let suspended = false;
   let pending = null;
 
@@ -33,7 +32,7 @@
   }
 
   function start() {
-    if (!track || !unlocked || suspended || !settings.enabled || pending) return;
+    if (!track || suspended || !settings.enabled || pending) return;
     try {
       if (!audio) {
         audio = new Audio();
@@ -85,7 +84,6 @@
 
   function activate(event) {
     if (!event.isTrusted) return;
-    unlocked = true;
     start();
   }
 

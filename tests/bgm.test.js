@@ -83,13 +83,13 @@ for (const track of ['lobby', 'battle']) {
   });
 }
 
-test('lobby loops after a trusted gesture and switches to battle on the same Audio', async () => {
+test('lobby autoplays when permitted and switches to battle on the same Audio', async () => {
   const { bgm, click, instances } = setup();
   bgm.setTrack('lobby');
   click(false);
-  assert.equal(instances.length, 0);
-  click();
+  assert.equal(instances.length, 1);
   const [audio] = instances;
+  assert.deepEqual(audio.plays, ['assets/bgm/lobby.mp3']);
   assert.equal(audio.loop, true);
   assert.equal(audio.volume, .25);
   click();
@@ -154,10 +154,11 @@ test('autoplay rejection waits for the next trusted gesture', async () => {
   const { bgm, click, instances } = setup({ play: () => {
     if (++attempts === 1) return Promise.reject(new DOMException('', 'NotAllowedError'));
   } });
-  bgm.setTrack('battle');
-  click();
+  bgm.setTrack('lobby');
+  assert.equal(attempts, 1);
   await settled();
-  bgm.setTrack('battle');
+  assert.equal(instances[0].paused, true);
+  bgm.setTrack('lobby');
   click(false);
   assert.equal(attempts, 1);
   click();
