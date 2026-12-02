@@ -62,3 +62,43 @@ npm.cmd test
 ## 분석 한계
 
 100경기는 구현 점검용입니다. 승률과 선공 효과를 판단하기에는 표본이 작으며, AI 결과는 실제 이용자 행동을 대표하지 않습니다. 일반 눈의 분포는 `normal_roll`로 확인해야 합니다. 리롤 후보는 원래 눈을 제외한 조건부 표본이며, 공격 보상은 공격이 발생한 경기 상태에서만 관측됩니다. 후속 실험에서는 실패 수와 누락된 경기의 배정도 확인해야 합니다.
+
+## STEP 24 자동 분석
+
+Windows에서 `py -3.14 -m venv analytics/.venv`로 환경을 만들고, 환경이 준비되지 않은 경우에만
+`analytics/.venv/Scripts/python.exe -m pip install -r analytics/requirements.txt`를 실행합니다.
+본실험 원본 네 파일을 `analytics/output/step23-main/`에 둔 상태에서 저장소 루트에서 실행합니다.
+
+```powershell
+analytics/.venv/Scripts/python.exe analytics/analysis/run_analysis.py
+analytics/.venv/Scripts/python.exe -m unittest discover -s analytics/tests -v
+```
+
+기존 로더가 원본을 읽고, 검증 통과 후에만 통계·그래프·보고서 초안을 생성합니다.
+`analytics/reports/`에서 검증 JSON, 통계 JSON, 조합 요약 CSV, 한국어 Markdown 초안과 PNG 9개를 확인할 수 있습니다.
+원본 CSV와 가상환경은 Git에서 제외하며, 요약 CSV는 보고서와 함께 관리할 수 있습니다.
+
+승률은 전체 및 무승부 제외 분모를 함께 기록하고 95% Wilson 구간, 정확 이항검정, 혼합 조건의 Fisher 정확검정과 Holm 보정을 사용합니다.
+일반 굴림은 탐색적 카이제곱 검정과 고정 시드 경기 군집 부트스트랩으로 확인합니다.
+같은 경기의 두 좌석은 독립 표본으로 검정하지 않습니다. AI 정책·종료 조건을 고려해 결과를 실제 이용자, 인과 또는 완전한 공정성으로 일반화할 수 없습니다.
+
+
+### 본실험 원본 재생성 (원본이 없는 경우만)
+
+원본은 Git에서 제외됩니다. 분석 코드의 현재 HEAD가 아니라 본실험 기준 커밋을 별도 Git worktree에서 실행해야 메타데이터의 커밋과 clean 조건이 일치합니다. 기존 원본이 있으면 아래 절차를 실행하지 않습니다. 저장소 루트의 PowerShell에서 실행합니다. 대상 폴더는 없어야 합니다.
+
+```powershell
+$root = (Get-Location).Path
+$out = Join-Path $root 'analytics/output/step23-main'
+$source = Join-Path $env:TEMP ('dice-match-source-' + [guid]::NewGuid())
+if (Test-Path $out) { throw 'Output already exists' }
+git worktree add --detach $source 0a885c5e6731b3264a7269d9f0001cfe3489b176
+if ($LASTEXITCODE -ne 0) { throw 'worktree creation failed' }
+node "$source/analytics/simulator/run.js" --matches 12000 --seed 100000 --out $out --combinations all
+if ($LASTEXITCODE -ne 0) { throw 'Simulation failed; preserve output for inspection' }
+git worktree remove $source
+```
+
+Node.js v24.21.0을 사용한 원본 실험과 같은 조건을 권장합니다. 실행 시각과 경로, 실행 시간은 달라질 수 있습니다. 통합 테스트는 원본 네 파일이 없으면 명시적으로 건너뛰며, 이 경우 전체 분석 검증을 완료한 것으로 보지 않습니다.
+
+RQ2의 Holm 보정은 전체 1개, 조합별 6개, 혼합 선공 조건 3개를 한 집단으로 처리합니다. 개별 Wilson 95% 구간은 다중검정 보정 구간이 아닙니다. 주사위 부트스트랩은 경기 단위 복원추출이지만 배정 층을 유지하지 않는 보조 평가입니다. 리롤 사용률은 기술 통계로 보고하며 좌석 간 의존성을 고려하지 않은 구간은 그래프에서 제외합니다.

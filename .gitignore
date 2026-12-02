@@ -32,3 +32,12 @@ coverage/
 /analytics/**/*.csv
 **/matches.csv
 **/dice_events.csv
+
+# Python analytics environment
+/analytics/.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# STEP 24 published analysis summary
+!/analytics/reports/summary.csv
