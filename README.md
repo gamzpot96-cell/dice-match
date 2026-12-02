@@ -2,9 +2,9 @@
 
 나무 질감의 주사위를 활용하는 2인 전략 웹게임입니다. **AI 대전**, **한 기기에서의 2인 로컬 대전**, **초대 코드로 진행하는 온라인 대전**을 제공합니다.
 
-[게임 플레이 (Vercel)](https://dice-match-9dwyubspz-gamzpot966.vercel.app) · [게임 규칙](docs/rules.md) · [MIT License](LICENSE)
+[게임 플레이 (Vercel)](https://dice-match-taupe.vercel.app) · [게임 규칙](docs/rules.md) · [MIT License](LICENSE)
 
-**현재 서비스 버전: v4.5** | 공개 저장소 | 기존 자동 테스트 160개 통과 (2026-11-10 기준)
+**현재 서비스 버전: v4.5** | 공개 저장소 | STEP 22: 181/181 automated tests passed
 
 ## 프로젝트 목적
 
@@ -62,7 +62,7 @@ STEP 21-B 기준 Node.js 자동 테스트 **169개 통과, 실패 0개**입니�
 
 ## 배포 현황
 
-- **게임 웹사이트 (Vercel Production)**: https://dice-match-9dwyubspz-gamzpot966.vercel.app
+- **게임 웹사이트 (Vercel Production)**: https://dice-match-taupe.vercel.app
 - **프런트엔드 배포**: GitHub `main` 브랜치 연동, HTML·CSS·JavaScript 정적 사이트
 - **온라인 대전 서버**: Cloudflare Workers 및 Durable Objects (프런트엔드와 별도 운영)
 - **배포 후 확인**: PC·모바일 화면 정상 작동, AI 대전 시작, 온라인 서버 연결, 서로 다른 기기에서 실제 온라인 대전 및 동기화 확인 (2026-11-10)
@@ -115,7 +115,7 @@ Node.js가 설치된 Windows 11 PowerShell에서 프로젝트 루트로 이동�
 node --test tests/*.test.js
 ```
 
-v4.5 기준 검증 결과: `tests 160`, `pass 160`, `fail 0`.
+STEP 22: `tests 181`, `pass 181`, `fail 0`.
 
 자동 테스트 통과는 모든 운영 환경에서 오류가 없다는 보장은 아닙니다. 배포 후에는 실제 서로 다른 기기에서 온라인 대전과 재접속을 확인해야 합니다.
 
@@ -130,6 +130,8 @@ v4.5 기준 검증 결과: `tests 160`, `pass 160`, `fail 0`.
 | `css/` | 게임·대기실 스타일 |
 | `worker/` | Cloudflare 온라인 대전 서버 |
 | `assets/sounds/` | 게임 효과음 및 생성 관련 파일 |
+| `assets/bgm/` | CC0 jazz background music |
+| `analytics/` | AI simulation and experiment documentation |
 | `tests/` | Node.js 자동 테스트 |
 | `docs/` | 상세 규칙 및 변경 기록 |
 
@@ -141,12 +143,12 @@ v4.5 기준 검증 결과: `tests 160`, `pass 160`, `fail 0`.
 - 주사위 생성 방식과 게임 확률은 v4.5에서 변경하지 않았습니다.
 - 사용된 효과음의 생성 방식과 사용 관련 기록은 [`docs/sound-license.md`](docs/sound-license.md)를 참고하세요. 게임 화면의 Gmarket Sans 글꼴은 외부 CDN에서 불러오며, 해당 글꼴의 별도 라이선스 조건이 적용됩니다.
 
-## 데이터 분석 계획 — Game Analytics (미구현)
+## Game Analytics — AI 대전 시뮬레이터
 
-기존 서비스의 게임 규칙과 확률을 유지하면서 별도의 AI 대 AI 시뮬레이션으로 게임 밸런스를 검증할 계획입니다.
+기존 게임 엔진과 AI를 재사용하는 Node.js 시뮬레이터를 구현했습니다. 실행 방법과 CSV 데이터 사전은 [Analytics 문서](analytics/README.md)에 있습니다.
 
 - 핵심 질문: 난이도별 승률 차이, 선공·후공 유불리, 일반 주사위 눈의 균등성
-- 실험: 100경기 기본 검증, 1,000경기 예비 실험 후 6개 난이도 조합별 2,000경기(총 12,000경기) 본실험 계획. 조합별 두 좌석의 선공 횟수 균형 유지
+- 실험: 100경기 시험 실행에서 100경기 성공, 실패 0경기. 1,000경기 예비 실험과 6개 난이도 조합별 2,000경기(총 12,000경기) 본실험은 예정 단계입니다. 조합별 두 좌석의 선공 횟수 균형 유지
 - 재현성: 고정 시드와 엔진 버전 기록, 주사위 난수와 AI 선택 난수 분리
 - 분석: CSV, Python, pandas, SciPy 및 시각화 도구 활용 예정
 - 한계: 시뮬레이션 결과는 실제 이용자 행동이나 만족도를 대표하지 않으며, 난이도별 승률 및 선공 효과는 아직 검증하지 않았습니다.
@@ -158,3 +160,7 @@ v4.5 기준 검증 결과: `tests 160`, `pass 160`, `fail 0`.
 ## 개발 기록
 
 상세 변경 사항은 `docs/` 폴더의 각 문서에서 확인할 수 있습니다. 이 README는 과거 단계별 작업 기록 대신 **현재 동작하는 기능**을 중심으로 정리했습니다.
+
+### External audio assets
+
+The BGM tracks use CC0, separately from the source-code MIT License. See [BGM sources and license](docs/bgm-license.md).

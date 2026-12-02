@@ -25,3 +25,10 @@ Desktop.ini
 # 테스트 및 임시 파일
 coverage/
 *.log
+
+# Generated analytics data
+/analytics/output/
+/analytics/tmp/
+/analytics/**/*.csv
+**/matches.csv
+**/dice_events.csv
