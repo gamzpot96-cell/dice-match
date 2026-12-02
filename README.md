@@ -4,7 +4,15 @@
 
 [게임 플레이 (Vercel)](https://dice-match-taupe.vercel.app) · [게임 규칙](docs/rules.md) · [MIT License](LICENSE)
 
-**현재 서비스 버전: v4.5** | 공개 저장소 | STEP 22: 181/181 automated tests passed
+**서비스 버전 v4.5** · 개인 프로젝트 · Node.js 테스트 181개 + Python 테스트 7개 통과 (2026-12-02)
+
+## 프로젝트 핵심 성과
+
+| 본실험 경기 | 주사위 이벤트 | 데이터 품질 검사 | 자동 테스트 |
+| ---: | ---: | ---: | ---: |
+| 12,000 | 362,802 | 50/50 | 188/188 |
+
+[분석 결과 바로 보기](#game-analytics--ai-대전-데이터-분석) · [상세 분석 보고서](analytics/reports/analysis_report.md) · [실험 재현 절차](analytics/README.md)
 
 ## 프로젝트 목적
 
@@ -19,7 +27,8 @@
 | AI | 규칙 기반 휴리스틱, 어려움 난이도의 한 턴 앞 평가 |
 | 백엔드 | Cloudflare Workers, Durable Objects — 방별 상태 저장 및 서버 규칙 검증 |
 | 통신 | HTTPS 요청 및 WebSocket — 행동 요청과 실시간 상태 전달 |
-| 테스트 | Node.js 내장 테스트 모듈 |
+| 데이터 분석 | Python 3.14, pandas, NumPy, SciPy, Matplotlib, Seaborn |
+| 테스트 | Node.js 내장 테스트 모듈, Python unittest |
 | 배포 및 버전 관리 | Vercel, Cloudflare, Git, GitHub |
 
 ## 시스템 아키텍처
@@ -58,7 +67,7 @@ flowchart TD
 - **효과음**: 주사위 등장·배치·공격·리롤·실드·게임 종료 등에 효과음을 사용합니다.
 - **BGM**: 로비와 대전에 각각 CC0 재즈 음원을 사용합니다. 효과음과 BGM은 각 화면의 설정에서 따로 켜고 끄거나 볼륨을 조절할 수 있습니다. [BGM 출처 및 라이선스](docs/bgm-license.md)
 
-STEP 21-B 기준 Node.js 자동 테스트 **169개 통과, 실패 0개**입니다. Vercel Production 배포 후 PC·모바일 실행, AI 대전 시작, 온라인 서버 연결 및 서로 다른 기기 간 온라인 대전·게임 상태 동기화를 직접 확인했습니다. 자동 테스트와 실기기 점검은 모든 환경에서 오류가 없음을 보장하지 않습니다.
+STEP 24 기준 Node.js 자동 테스트 **181개**, Python 자동 테스트 **7개**가 통과했습니다. Vercel Production 배포 후 PC·모바일 실행, AI 대전 시작, 온라인 서버 연결 및 서로 다른 기기 간 온라인 대전·게임 상태 동기화를 직접 확인했습니다. 자동 테스트와 실기기 점검은 모든 환경에서 오류가 없음을 보장하지 않습니다.
 
 ## 배포 현황
 
@@ -115,7 +124,13 @@ Node.js가 설치된 Windows 11 PowerShell에서 프로젝트 루트로 이동�
 node --test tests/*.test.js
 ```
 
-STEP 22: `tests 181`, `pass 181`, `fail 0`.
+분석 환경과 본실험 원본을 준비한 뒤 다음 명령으로 Python 테스트를 실행합니다.
+
+```powershell
+analytics/.venv/Scripts/python.exe -m unittest discover -s analytics/tests -v
+```
+
+2026-12-02 로컬 검증: Node.js 181개, Python 7개 통과, 실패·건너뜀 0개. 원본이 없는 환경에서는 Python 통합 테스트가 건너뛰어질 수 있습니다.
 
 자동 테스트 통과는 모든 운영 환경에서 오류가 없다는 보장은 아닙니다. 배포 후에는 실제 서로 다른 기기에서 온라인 대전과 재접속을 확인해야 합니다.
 
@@ -130,8 +145,12 @@ STEP 22: `tests 181`, `pass 181`, `fail 0`.
 | `css/` | 게임·대기실 스타일 |
 | `worker/` | Cloudflare 온라인 대전 서버 |
 | `assets/sounds/` | 게임 효과음 및 생성 관련 파일 |
-| `assets/bgm/` | CC0 jazz background music |
-| `analytics/` | AI simulation and experiment documentation |
+| `assets/bgm/` | CC0 재즈 배경음악 |
+| `analytics/` | 시뮬레이터, 분석 코드 및 보고서 |
+| `analytics/simulator/` | 시드 기반 AI 대전 시뮬레이터 |
+| `analytics/analysis/` | 데이터 검증·통계·시각화 파이프라인 |
+| `analytics/reports/` | 분석 보고서, 요약 CSV·JSON, 그래프 9개 |
+| `analytics/tests/` | Python 분석 테스트 |
 | `tests/` | Node.js 자동 테스트 |
 | `docs/` | 상세 규칙 및 변경 기록 |
 
@@ -143,15 +162,67 @@ STEP 22: `tests 181`, `pass 181`, `fail 0`.
 - 주사위 생성 방식과 게임 확률은 v4.5에서 변경하지 않았습니다.
 - 사용된 효과음의 생성 방식과 사용 관련 기록은 [`docs/sound-license.md`](docs/sound-license.md)를 참고하세요. 게임 화면의 Gmarket Sans 글꼴은 외부 CDN에서 불러오며, 해당 글꼴의 별도 라이선스 조건이 적용됩니다.
 
-## Game Analytics — AI 대전 시뮬레이터
+## Game Analytics — AI 대전 데이터 분석
 
-기존 게임 엔진과 AI를 재사용하는 Node.js 시뮬레이터를 구현했습니다. 실행 방법과 CSV 데이터 사전은 [Analytics 문서](analytics/README.md)에 있습니다.
+게임의 설계 의도가 실제 시뮬레이션 결과와 일치하는지 확인하기 위해 기존 엔진과 규칙 기반 AI를 재사용했습니다. 실제 이용자 로그가 아닌 합성 경기 데이터입니다.
 
-- 핵심 질문: 난이도별 승률 차이, 선공·후공 유불리, 일반 주사위 눈의 균등성
-- 실험: 100경기 시험 실행에서 100경기 성공, 실패 0경기. 1,000경기 예비 실험과 6개 난이도 조합별 2,000경기(총 12,000경기) 본실험은 예정 단계입니다. 조합별 두 좌석의 선공 횟수 균형 유지
-- 재현성: 고정 시드와 엔진 버전 기록, 주사위 난수와 AI 선택 난수 분리
-- 분석: CSV, Python, pandas, SciPy 및 시각화 도구 활용 예정
-- 한계: 시뮬레이션 결과는 실제 이용자 행동이나 만족도를 대표하지 않으며, 난이도별 승률 및 선공 효과는 아직 검증하지 않았습니다.
+### 실험 설계 및 데이터 처리
+
+- 시험 100경기, 예비 실험 1,000경기, 본실험 12,000경기 완료. 정식 분석은 본실험만 사용합니다.
+- 6개 난이도 조합별 2,000경기, 좌석별 선공 1,000경기씩 배정. 혼합 난이도는 좌석과 선공 조건을 교차 배정했습니다.
+- 기본 시드 100000, 엔진 1.2, 시뮬레이터 1.0.0, Mulberry32. 실제 주사위와 AI 선택의 난수 스트림을 분리했습니다.
+- 본실험 실패 0경기, 데이터 품질 검사 50개 통과. 원본 생성 기준 커밋: [0a885c5](https://github.com/gamzpot96-cell/dice-match/commit/0a885c5e6731b3264a7269d9f0001cfe3489b176).
+
+```mermaid
+flowchart LR
+    A["게임 엔진 + AI"] --> B["Node.js 시뮬레이터"]
+    B --> C["CSV + JSON 원본"]
+    C --> D["Python 품질 검증"]
+    D --> E["통계 분석"]
+    E --> F["그래프 + 보고서"]
+```
+
+### 핵심 분석 결과
+
+| 연구 질문 | 관측 결과 | 통계적 해석 |
+| --- | --- | --- |
+| 난이도별 승률 | 보통 대 쉬움 79.06%, 어려움 대 쉬움 79.29% | 두 비교 모두 Holm 보정 후 유의 |
+| 어려움 대 보통 | 어려움 승률 51.53%, 95% Wilson 구간 49.33~53.71% | 보정 p=0.1794, 우위 입증 실패 |
+| 선공 효과 | 선공 6,104승, 후공 5,875승, 무승부 21경기 | 선공 승률 50.96%, 보정 전 p=0.0372, Holm 보정 후 p=0.3723 |
+| 일반 주사위 균등성 | 일반 굴림 274,051건, χ²(5)=10.1461 | p=0.0712, 균등분포 가설 기각 실패 |
+
+승률은 무승부를 제외한 분모 기준입니다. 유의수준 0.05, 정확 이항검정, Fisher 정확검정, Holm 보정 및 Wilson 신뢰구간을 사용했습니다. RQ1의 3개 검정과 RQ2의 10개 검정은 별도로 보정했으며, 개별 신뢰구간은 다중검정 보정 구간이 아닙니다.
+
+![혼합 난이도별 승률과 95% 신뢰구간](analytics/reports/figures/mixed_win_ci.png)
+
+**발견 및 개선 방향:** 어려움 AI의 한 턴 앞 평가가 보통 AI보다 높은 승률을 보일 것이라는 기대는 이번 실험에서 통계적으로 뒷받침되지 않았습니다. 현재 알고리즘을 유지하며, 향후 전략 개선의 비교 기준으로 활용할 수 있습니다.
+
+### 분석 한계
+
+- 시뮬레이션은 실제 이용자 행동이나 만족도를 대표하지 않습니다.
+- 유의하지 않은 결과가 두 AI의 동등성이나 선공 효과의 부재를 증명하지는 않습니다.
+- 경기 종료 조건의 영향을 받는 일반 굴림의 카이제곱 검정은 탐색적 결과이며, 완전한 공정성의 증명이 아닙니다.
+- 공격·실드·리롤과 승패의 연관성은 인과관계를 의미하지 않습니다.
+- CSV에는 최고 라인 점수와 전체 게임판 이력이 없어 일부 승패 판정과 실드 배치 예외를 독립적으로 재계산할 수 없습니다.
+
+### 실행 및 재현
+
+원본 CSV는 Git에 포함하지 않습니다. 원본이 없는 경우 [분석 README의 기준 커밋 재생성 절차](analytics/README.md)를 먼저 따릅니다.
+
+```powershell
+py -3.14 -m venv analytics/.venv
+analytics/.venv/Scripts/python.exe -m pip install -r analytics/requirements.txt
+analytics/.venv/Scripts/python.exe analytics/analysis/run_analysis.py
+```
+
+기존 가상환경이 있으면 생성·설치 명령은 생략할 수 있습니다. 자동 분석은 데이터 검증, 통계 계산, 그래프 및 보고서 생성을 한 번에 수행합니다.
+
+- [상세 분석 보고서 (자동 생성 초안)](analytics/reports/analysis_report.md)
+- [통계 요약 CSV](analytics/reports/summary.csv)
+- [상세 통계 JSON](analytics/reports/statistics.json)
+- [데이터 검증 결과](analytics/reports/validation.json)
+- [전체 그래프](analytics/reports/figures/)
+- [실험 설계 및 데이터 사전](analytics/README.md)
 
 ## 라이선스
 
@@ -161,6 +232,6 @@ STEP 22: `tests 181`, `pass 181`, `fail 0`.
 
 상세 변경 사항은 `docs/` 폴더의 각 문서에서 확인할 수 있습니다. 이 README는 과거 단계별 작업 기록 대신 **현재 동작하는 기능**을 중심으로 정리했습니다.
 
-### External audio assets
+### 외부 음원
 
-The BGM tracks use CC0, separately from the source-code MIT License. See [BGM sources and license](docs/bgm-license.md).
+BGM은 소스코드의 MIT 라이선스와 별도로 CC0를 적용합니다. [BGM 출처 및 라이선스](docs/bgm-license.md)를 참고하세요.
